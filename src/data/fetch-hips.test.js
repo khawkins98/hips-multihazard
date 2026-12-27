@@ -24,11 +24,13 @@ function setStaleCache(data) {
 }
 
 beforeEach(() => {
+  // Node 26 can shadow jsdom storage with an unavailable global.
+  vi.stubGlobal('localStorage', jsdom.window.localStorage);
   localStorage.clear();
-  vi.unstubAllGlobals();
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 

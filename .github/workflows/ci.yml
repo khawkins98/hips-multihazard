@@ -18,4 +18,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - if: github.event_name == 'pull_request'
-        run: npm run build
+        name: Build and test the production graph in Chromium
+        run: |
+          npm run build
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:browser

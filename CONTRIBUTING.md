@@ -76,7 +76,7 @@ npm run build
 npm run test:browser
 ```
 
-Playwright starts and stops Vite preview on 127.0.0.1 port 4173. The tests block the live HIPs request so the app falls back to the bundled snapshot. They exercise Canvas edges, SVG nodes, zoom, causal navigation, Cascade links and directed paths. If a data refresh changes the Flooding → Structural Failure relationship, update the example in `tests/browser/graph.spec.js` to a verified directed edge.
+Playwright starts and stops Vite preview on 127.0.0.1 port 4173. The tests block the live HIPs request so the app falls back to the bundled snapshot. They exercise Canvas edges, SVG nodes, zoom, causal navigation, Cascade links and directed paths. The snapshot has a direct path from Flooding to Structural Failure and a two-hop return path. If a data refresh changes either route, verify both directions before updating `tests/browser/graph.spec.js`.
 
 Pull request CI runs these checks after the unit tests. Use the manual checks below for the remaining interactions.
 

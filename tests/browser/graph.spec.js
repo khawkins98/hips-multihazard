@@ -101,11 +101,22 @@ test('Cascade restores the root and finds a directed path to an effect', async (
     await expect(nodes).toHaveCount(expected);
     await expect(links).toHaveCount(expected);
     await expect(links.first()).toBeVisible();
-    expect(await links.evaluateAll(paths => paths.every(path =>
-      path.getTotalLength() > 0 && getComputedStyle(path).stroke !== 'none' &&
-      Number(getComputedStyle(path).strokeOpacity) > 0 &&
-      path.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-    ))).toBe(true);
+    const invisible = await links.evaluateAll(paths => {
+      // Let Chromium resolve the stroke color's alpha, including CSS variables.
+      const sample = new OffscreenCanvas(1, 1).getContext('2d');
+      return paths.flatMap((path, index) => {
+        const style = getComputedStyle(path);
+        sample.clearRect(0, 0, 1, 1);
+        sample.fillStyle = 'transparent';
+        sample.fillStyle = style.stroke;
+        sample.fillRect(0, 0, 1, 1);
+        const visible = path.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+          path.getTotalLength() > 0 && parseFloat(style.strokeWidth) > 0 &&
+          Number(style.strokeOpacity) > 0 && sample.getImageData(0, 0, 1, 1).data[3] > 0;
+        return visible ? [] : [index];
+      });
+    });
+    expect(invisible, 'Invisible ' + direction + ' links').toEqual([]);
   }
 
   await page.locator('#pathfinder-toggle').click();

@@ -66,6 +66,20 @@ CI runs `npm test` on every PR and push to `main`. A PR with failing tests will 
 
 If your change touches logic that isn't yet covered — data transforms, fetch fallback behaviour, utility helpers — add tests for it. Visual rendering code (Canvas, SVG layout) is exempt from the unit-test requirement. If you extract a pure function from rendering code, write a test for that function. If you're unsure whether your change needs tests, mention it in the PR.
 
+### Browser regression tests
+
+Run the Playwright checks against a fresh production build after `npm ci`.
+
+```bash
+npx playwright install --with-deps --only-shell chromium
+npm run build
+npm run test:browser
+```
+
+Playwright starts and stops Vite preview on 127.0.0.1 port 4173. The tests block the live HIPs request so the app falls back to the bundled snapshot. They exercise Canvas edges, SVG nodes, zoom, causal navigation, Cascade links and directed paths. If a data refresh changes the Flooding → Structural Failure relationship, update the example in `tests/browser/graph.spec.js` to a verified directed edge.
+
+Pull request CI runs these checks after the unit tests. Use the manual checks below for the remaining interactions.
+
 ### Pre-PR checklist
 
 Before opening a PR, run `npm test` and verify your change against both views and the main interactive features:
